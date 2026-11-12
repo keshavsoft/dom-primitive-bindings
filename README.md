@@ -18,8 +18,14 @@ Explore the complete interactive story and live samples on **[GitHub Pages](http
    The delegation epiphany: leveraging browser event bubbling across a decoupled 4-stage pipeline (`guards` $\to$ `prepare` $\to$ `listeners` $\to$ `dispatch`).
 3. **[Chapter 3: Declarative JSON](https://keshavsoft.github.io/dom-primitive-bindings/declarative/)** ([local](./docs/declarative/index.html))  
    Separating intent from execution: why JSON instructions make UI code human-readable, statically guardable, and self-documenting.
-4. **[Usage & Available Builds](https://keshavsoft.github.io/dom-primitive-bindings/usage/)** ([local](./docs/usage/index.html))  
+4. **[Chapter 4: The Declarative Transformation](https://keshavsoft.github.io/dom-primitive-bindings/stories/04-declarative-json-bindings.html)** ([local](./docs/stories/04-declarative-json-bindings.html))  
+   Moving from imperative JavaScript arrays to serializable `bindings.json` specifications.
+5. **[Chapter 5: The Pure 3-File Architecture (v7)](https://keshavsoft.github.io/dom-primitive-bindings/stories/05-the-three-file-architecture.html)** ([local](./docs/stories/05-the-three-file-architecture.html))  
+   The ultimate standard: cleanly decoupling `bindings.json` (Blueprint), `actions.js` (Behavior), and `index.js` (Wiring) at every folder level.
+6. **[Usage & Available Builds](https://keshavsoft.github.io/dom-primitive-bindings/usage/)** ([local](./docs/usage/index.html))  
    Available builds hosted on GitHub Pages CDN with one-click copyable script tags and ES Module imports.
+7. **[Interactive v7 Showcase](https://keshavsoft.github.io/dom-primitive-bindings/samples/v7/)** ([local](./samples/v7/index.html))  
+   Live in-browser demonstrations: Card Grid delegation, Table with live search filtering, and Form controls.
 
 ---
 
@@ -54,7 +60,7 @@ A common mistake in UI architecture is conflating **event wiring** with **DOM ma
 ### 1. Direct Script Tag (Zero Install via GitHub Pages CDN)
 
 ```html
-<script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/v4/min.js"></script>
+<script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/v7/min.js"></script>
 ```
 
 Or always use the latest build:
@@ -66,7 +72,7 @@ Or always use the latest build:
 ### 2. ES Module Import in JavaScript
 
 ```javascript
-import { bindEvents } from "https://keshavsoft.github.io/dom-primitive-bindings/dist/v4/min.js";
+import { bindEvents } from "https://keshavsoft.github.io/dom-primitive-bindings/dist/v7/min.js";
 ```
 
 ### 3. NPM Package
@@ -77,37 +83,49 @@ npm install dom-primitive-bindings
 
 ---
 
-## 📦 Usage Example
+## 📦 The 3-File Standard Usage Example (v7)
 
-### 1. Declare `bindings.json`
+### 1. Declare `bindings.json` (The Blueprint)
 
 ```json
 [
   {
     "event": "click",
     "selector": "#rakaBtn",
-    "narration": "Load and populate Raka columns JSON into editor"
-  },
-  {
-    "event": "click",
-    "selector": "#templateBtn",
-    "narration": "Load and populate template JSON into editor"
+    "action": "loadRaka"
   },
   {
     "event": "click",
     "selector": "#buildBtn",
-    "narration": "Transform columns with template and display output in editor"
+    "action": "buildOutput"
   }
 ]
 ```
 
-### 2. Delegate with `bindEvents`
+### 2. Declare `actions.js` (The Behaviors)
 
 ```javascript
-import { bindEvents } from "https://keshavsoft.github.io/dom-primitive-bindings/dist/v4/min.js";
-import bindings from "./bindings.json" with { type: "json" };
+export const actions = {
+  loadRaka: (event, matchElement) => {
+    console.log("Loading Raka columns into editor...");
+  },
+  buildOutput: (event, matchElement) => {
+    console.log("Transforming and rendering output...");
+  }
+};
 
-bindEvents("app-container", bindings);
+export default actions;
+```
+
+### 3. Delegate with `index.js` (The Orchestrator)
+
+```javascript
+import bindings from "./bindings.json" with { type: "json" };
+import actions from "./actions.js";
+import { bindEvents } from "dom-primitive-bindings";
+
+// Single container listener intercepts bubbling events and dispatches to actions
+bindEvents("app-container", bindings, actions);
 ```
 
 ---
@@ -117,12 +135,12 @@ bindEvents("app-container", bindings);
 The engine enforces a decoupled pipeline where every directory contains an `index.js` public gateway:
 
 ```text
-src/v4/
-├── guards/               # Validates container & bindings array before execution
-├── prepare/              # Groups bindings by event type into Map
+src/v7/
+├── guards/               # Validates container, bindings array, and actions object
+├── prepare/              # Groups bindings by event type into Map & wires action mappings
 ├── listeners/            # Attaches single container listener per event type
 ├── dispatch/             # Handles event bubbling, target matching (closest) & execution
-├── register/             # Exposes module onto window.ks.domPrimitiveBindings
+├── register/             # Exposes module onto globalThis.ks.domPrimitiveBindings
 └── index.js              # Orchestrator
 ```
 

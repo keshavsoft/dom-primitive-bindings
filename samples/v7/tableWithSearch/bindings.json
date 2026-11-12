@@ -1,0 +1,18 @@
+[
+  {
+    "event": "click",
+    "selector": ".ks-btn-show",
+    "action": "showRowDetails"
+  },
+  {
+    "event": "click",
+    "selector": ".ks-btn-delete",
+    "action": "deleteRow"
+  },
+  {
+    "event": "input",
+    "selector": "#tableSearch",
+    "action": "searchFilter"
+  }
+]
+

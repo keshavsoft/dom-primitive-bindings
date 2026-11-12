@@ -22,6 +22,8 @@
     "README.md",
     "LICENSE"
   ],
-  "scripts": {},
+  "scripts": {
+    "test": "node test/v7.test.js"
+  },
   "devDependencies": {}
 }

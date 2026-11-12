@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form & Input Delegation — DOM Primitive Bindings (v7)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="../index.html">
+        <i class="bi bi-link-45deg text-success me-2"></i>dom-primitive-bindings <span class="badge bg-success">v7</span>
+      </a>
+      <span class="navbar-text text-light">Form & Input Delegated Actions</span>
+    </div>
+  </nav>
+
+  <main class="container py-2" style="max-width: 720px;">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h1 class="h4 mb-1 fw-bold text-dark">Form Container Delegation (v7)</h1>
+            <p class="text-muted small mb-0">
+              One single listener on <code>#formContainer</code> captures button clicks and dropdown selection changes.
+            </p>
+          </div>
+          <a href="../index.html" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>All v7 Samples
+          </a>
+        </div>
+
+        <!-- The Container where delegation is attached -->
+        <div id="formContainer">
+          <form id="userForm" onsubmit="return false;">
+            <div class="mb-3">
+              <label for="userName" class="form-label small fw-semibold">Full Name</label>
+              <input type="text" class="form-control" id="userName" placeholder="e.g. Ramesh Kumar">
+            </div>
+
+            <div class="mb-3">
+              <label for="userEmail" class="form-label small fw-semibold">Email Address</label>
+              <input type="email" class="form-control" id="userEmail" placeholder="name@example.com">
+            </div>
+
+            <div class="mb-4">
+              <label for="departmentSelect" class="form-label small fw-semibold">Department</label>
+              <select class="form-select" id="departmentSelect">
+                <option value="Engineering" selected>Engineering</option>
+                <option value="Quality Assurance">Quality Assurance</option>
+                <option value="Product Operations">Product Operations</option>
+                <option value="Customer Support">Customer Support</option>
+              </select>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-primary" id="saveUserBtn">
+                <i class="bi bi-check2-circle me-1"></i>Save Profile
+              </button>
+              <button type="button" class="btn btn-outline-secondary" id="resetFormBtn">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Feedback Console -->
+        <div class="bg-dark text-info font-monospace small p-3 rounded mt-4" id="form-log">
+          // Interact with the form (change department or click buttons) to observe delegated v7 actions...
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./index.js"></script>
+</body>
+
+</html>
+

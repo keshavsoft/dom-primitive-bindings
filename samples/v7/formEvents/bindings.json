@@ -1,0 +1,18 @@
+[
+  {
+    "event": "click",
+    "selector": "#saveUserBtn",
+    "action": "saveUser"
+  },
+  {
+    "event": "click",
+    "selector": "#resetFormBtn",
+    "action": "resetForm"
+  },
+  {
+    "event": "change",
+    "selector": "#departmentSelect",
+    "action": "departmentChanged"
+  }
+]
+

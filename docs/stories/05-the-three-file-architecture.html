@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 5: The Pure 3-File Architecture (v7) — DOM Primitive Bindings</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #334155;
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+    }
+    .story-hero {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #fff;
+      padding: 44px 0;
+    }
+    pre {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+    code:not(pre code) {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .file-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      height: 100%;
+    }
+    .file-card .card-header {
+      background: #f1f5f9;
+      font-weight: 600;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .demo-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 24px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="story-hero shadow-sm mb-4">
+    <div class="container" style="max-width: 960px;">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <span class="badge bg-warning text-dark mb-2">Chapter 5 of 5 &bull; The Modern Standard (v7)</span>
+          <h1 class="h3 fw-bold mb-1">The Pure 3-File Architecture</h1>
+          <p class="text-white small mb-0">Decoupling Blueprint (JSON), Behavior (Actions), and Wiring (Runner) at every folder level.</p>
+        </div>
+        <a href="../index.html" class="btn btn-outline-light btn-sm">
+          <i class="bi bi-arrow-left me-1"></i> Story Index
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container pb-5" style="max-width: 960px;">
+
+    <!-- Act 1: The Missing Link in Early Versions -->
+    <section class="card shadow-sm border-0 p-4 mb-4">
+      <h2 class="h5 fw-bold text-dark mb-3">
+        <i class="bi bi-lightbulb-fill text-warning me-2"></i> 1. The Missing Link: Why v3 Felt Incomplete
+      </h2>
+      <p>
+        In Chapter 4, we saw how <code>bindings.json</code> liberated our DOM from spaghetti event listeners. But there was still a missing link in early versions:
+      </p>
+      <div class="p-3 bg-light border-start border-4 border-warning rounded mb-3 small">
+        <em>"In v3, our <code>bindings.json</code> only held selectors. Developers were still forced to write imperative <code>.map()</code> loops in JavaScript to inject inline <code>onExtract</code> callbacks. Event wiring was half-declarative, half-procedural."</em>
+      </div>
+      <p class="mb-0">
+        We needed a pattern that was <strong>100% declarative</strong>, completely testable in isolation, and recursively applicable from top-level UI containers down to nested feature modules.
+      </p>
+    </section>
+
+    <!-- Act 2: The Three Pillars -->
+    <section class="card shadow-sm border-0 p-4 mb-4">
+      <h2 class="h5 fw-bold text-dark mb-3">
+        <i class="bi bi-diagram-3 text-success me-2"></i> 2. The Solution: The 3-File Standard (v7)
+      </h2>
+      <p>
+        In <strong>v7</strong>, every interactive component is structured around three dedicated files with strict single responsibilities:
+      </p>
+
+      <div class="row g-3 mb-3">
+        <!-- Pillar 1 -->
+        <div class="col-md-4">
+          <div class="file-card p-3">
+            <div class="d-flex align-items-center text-primary fw-bold mb-2">
+              <i class="bi bi-filetype-json fs-4 me-2"></i> 1. bindings.json
+            </div>
+            <p class="small text-muted mb-2">
+              <strong>The Declarative Blueprint:</strong> Specifies the event type, the CSS target selector, and the action name.
+            </p>
+            <pre class="m-0 p-2"><code class="small">[
+  {
+    "event": "click",
+    "selector": "#saveBtn",
+    "action": "saveData"
+  }
+]</code></pre>
+          </div>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="col-md-4">
+          <div class="file-card p-3">
+            <div class="d-flex align-items-center text-success fw-bold mb-2">
+              <i class="bi bi-filetype-js fs-4 me-2"></i> 2. actions.js
+            </div>
+            <p class="small text-muted mb-2">
+              <strong>The Pure Behavior Vault:</strong> Plain JavaScript functions receiving <code>(event, matchElement)</code>. No DOM queries or listener loops.
+            </p>
+            <pre class="m-0 p-2"><code class="small">export default {
+  saveData: (event, matchEl) => {
+    console.log("Saving...");
+  }
+};</code></pre>
+          </div>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="col-md-4">
+          <div class="file-card p-3">
+            <div class="d-flex align-items-center text-warning fw-bold mb-2">
+              <i class="bi bi-play-circle-fill fs-4 me-2"></i> 3. index.js / runner
+            </div>
+            <p class="small text-muted mb-2">
+              <strong>The Minimal Orchestrator:</strong> Imports the JSON and actions, then delegates them to the root container in 3 lines.
+            </p>
+            <pre class="m-0 p-2"><code class="small">import bindings from "./bindings.json";
+import actions from "./actions.js";
+bindEvents("app", bindings, actions);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-success-subtle text-success-emphasis border border-success-subtle rounded small">
+        <i class="bi bi-check-circle-fill me-1"></i>
+        <strong>The Payoff:</strong> Your UI can re-render as often as it wants. Since there is only <strong>one single listener</strong> on the container, no listeners are detached or leaked!
+      </div>
+    </section>
+
+    <!-- Act 3: Live Interactive Demo -->
+    <section class="card shadow-sm border-0 p-4 mb-4">
+      <h2 class="h5 fw-bold text-dark mb-2">
+        <i class="bi bi-play-btn-fill text-primary me-2"></i> 3. Live Interactive Demo (Running v7)
+      </h2>
+      <p class="small text-muted mb-3">
+        This demo is running directly inside your browser right now using <code>dist/v7/min.js</code> with one single container listener on <code>#v7-demo-container</code>:
+      </p>
+
+      <div class="demo-box mb-3" id="v7-demo-container">
+        <div class="row g-2 align-items-center mb-3">
+          <div class="col-auto">
+            <button type="button" class="btn btn-primary btn-action" data-kind="save">
+              <i class="bi bi-cloud-arrow-up me-1"></i> Save Draft
+            </button>
+          </div>
+          <div class="col-auto">
+            <button type="button" class="btn btn-outline-danger btn-action" data-kind="purge">
+              <i class="bi bi-trash3 me-1"></i> Purge Data
+            </button>
+          </div>
+          <div class="col-auto">
+            <button type="button" class="btn btn-outline-secondary btn-action" data-kind="notify">
+              <i class="bi bi-bell me-1"></i> Ping User
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 border rounded bg-light product-row" style="cursor: pointer;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="fw-bold text-dark">Clickable Data Row (Inspect Row)</span>
+              <div class="small text-muted">Click anywhere inside this card row to test card delegation.</div>
+            </div>
+            <span class="badge bg-info text-dark">Row #4092</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-dark text-info p-3 rounded font-monospace small" id="v7-live-log">
+        // Click any button or the data row above to observe real-time v7 action dispatching...
+      </div>
+    </section>
+
+    <!-- Act 4: Recursive Scaling -->
+    <section class="card shadow-sm border-0 p-4 mb-4">
+      <h2 class="h5 fw-bold text-dark mb-2">
+        <i class="bi bi-layers-half text-secondary me-2"></i> 4. Recursive Scaling: Across Every Subfolder
+      </h2>
+      <p class="text-secondary small mb-2">
+        Because this pattern separates declarations from implementations, you can apply it at every nested folder level of your project:
+      </p>
+      <pre class="m-0"><code>components/
+├── header/
+│   ├── bindings.json        // Header clicks, search input, user avatar toggle
+│   ├── actions.js           // Header behaviors
+│   └── index.js             // bindEvents("app-header", bindings, actions)
+├── table/
+│   ├── bindings.json        // Sort clicks, pagination, row selects
+│   ├── actions.js           // Table behaviors
+│   └── index.js             // bindEvents("app-table", bindings, actions)
+└── modal/
+    ├── bindings.json        // Close button, backdrop click, submit form
+    ├── actions.js           // Modal behaviors
+    └── index.js             // bindEvents("app-modal", bindings, actions)</code></pre>
+    </section>
+
+    <!-- Navigation -->
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <a href="./04-declarative-json-bindings.html" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Chapter 4: Declarative JSON
+      </a>
+      <a href="../../samples/v7/index.html" class="btn btn-success fw-bold">
+        <i class="bi bi-grid-3x3-gap-fill me-1"></i> Explore Live v7 Samples &rarr;
+      </a>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import { bindEvents } from "../dist/v7/min.js";
+
+    const logBox = document.getElementById("v7-live-log");
+
+    const bindings = [
+      {
+        event: "click",
+        selector: ".btn-action",
+        action: "onButtonClick"
+      },
+      {
+        event: "click",
+        selector: ".product-row",
+        action: "onRowClick"
+      }
+    ];
+
+    const actions = {
+      onButtonClick: (event, matchElement) => {
+        event.stopPropagation();
+        const kind = matchElement.dataset.kind;
+        const label = matchElement.textContent.trim();
+        logBox.innerHTML = `<strong>[v7 Action: onButtonClick]</strong> Dispatched kind: <span class="text-warning">"${kind}"</span> &bull; Button: <span class="text-success">"${label}"</span>`;
+      },
+      onRowClick: (event, matchElement) => {
+        logBox.innerHTML = `<strong>[v7 Action: onRowClick]</strong> Inspected card row: <span class="text-info">${matchElement.querySelector(".badge")?.textContent}</span>`;
+      }
+    };
+
+    bindEvents("v7-demo-container", bindings, actions);
+  </script>
+
+</body>
+
+</html>
+

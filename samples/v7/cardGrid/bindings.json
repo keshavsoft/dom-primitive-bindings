@@ -1,0 +1,13 @@
+[
+  {
+    "event": "click",
+    "selector": ".btn-action",
+    "action": "handleButtonAction"
+  },
+  {
+    "event": "click",
+    "selector": ".product-card",
+    "action": "viewProductDetails"
+  }
+]
+
