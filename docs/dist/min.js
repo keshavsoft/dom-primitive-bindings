@@ -1,12 +1,12 @@
-// src/v7/register/meta.js
+// src/v8/register/meta.js
 var e = {
 	name: "dom-primitive-bindings",
-	version: "5.0.0"
-}, t = (t, n = e) => {
-	if (t && typeof globalThis < "u") return globalThis.ks ??= {}, globalThis.ks.domPrimitiveBindings = {
-		meta: n,
-		...t
-	}, globalThis.ks.bindEvents ??= t.bindEvents, globalThis.ks.domPrimitiveBindings;
+	version: "1.8.1"
+}, t = (t) => {
+	t && typeof globalThis < "u" && (globalThis.ks ??= {}, globalThis.ks.domPrimitive ??= {}, globalThis.ks.domPrimitive.bindings = {
+		meta: e,
+		bindEvents: t
+	});
 }, n = (e) => typeof e == "string" ? document.getElementById(e) || document.querySelector(e) : e && typeof e == "object" && "addEventListener" in e ? e : null, r = (e) => e && n(e) || null, i = [
 	"event",
 	"selector",
@@ -89,12 +89,5 @@ var e = {
 	let { container: i, bindings: a } = r;
 	return y(i, p(a, r.actions)), i;
 };
-t({
-	bindEvents: T,
-	check: w,
-	sample: C,
-	sampleContainer: b,
-	sampleBindings: x,
-	sampleActions: S
-});
+t(T);
 export { T as bindEvents, T as default, w as check, C as sample, S as sampleActions, x as sampleBindings, b as sampleContainer };
