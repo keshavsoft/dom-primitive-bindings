@@ -1,168 +1,171 @@
-# DOM Primitive Bindings
+# dom-primitive-bindings
 
-> Browser-native, single-listener container event delegation driven by declarative JSON instructions.
+> **Browser-native, declarative, single-listener container event delegation.**  
+> One `bindings.json` file. One `actions.js` file. One function call. Done.
 
 [![npm version](https://img.shields.io/npm/v/dom-primitive-bindings.svg?style=flat-square)](https://www.npmjs.com/package/dom-primitive-bindings)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![GitHub Pages](https://img.shields.io/badge/Docs-GitHub%20Pages-success.svg?style=flat-square)](https://keshavsoft.github.io/dom-primitive-bindings/)
 
 ---
 
-## 🌐 Live Documentation & Interactive Story
-
-Explore the complete interactive story and live samples on **[GitHub Pages](https://keshavsoft.github.io/dom-primitive-bindings/)**:
-
-1. **[Chapter 1: The Problem (Why?)](https://keshavsoft.github.io/dom-primitive-bindings/why/)** ([local](./docs/why/index.html))  
-   Why attaching listeners to individual elements causes memory leaks, double-trigger cascades, and re-render dead zones.
-2. **[Chapter 2: How We Achieved It](https://keshavsoft.github.io/dom-primitive-bindings/how/)** ([local](./docs/how/index.html))  
-   The delegation epiphany: leveraging browser event bubbling across a decoupled 4-stage pipeline (`guards` $\to$ `prepare` $\to$ `listeners` $\to$ `dispatch`).
-3. **[Chapter 3: Declarative JSON](https://keshavsoft.github.io/dom-primitive-bindings/declarative/)** ([local](./docs/declarative/index.html))  
-   Separating intent from execution: why JSON instructions make UI code human-readable, statically guardable, and self-documenting.
-4. **[Chapter 4: The Declarative Transformation](https://keshavsoft.github.io/dom-primitive-bindings/stories/04-declarative-json-bindings.html)** ([local](./docs/stories/04-declarative-json-bindings.html))  
-   Moving from imperative JavaScript arrays to serializable `bindings.json` specifications.
-5. **[Chapter 5: The Pure 3-File Architecture (v7)](https://keshavsoft.github.io/dom-primitive-bindings/stories/05-the-three-file-architecture.html)** ([local](./docs/stories/05-the-three-file-architecture.html))  
-   The ultimate standard: cleanly decoupling `bindings.json` (Blueprint), `actions.js` (Behavior), and `index.js` (Wiring) at every folder level.
-6. **[Usage & Available Builds](https://keshavsoft.github.io/dom-primitive-bindings/usage/)** ([local](./docs/usage/index.html))  
-   Available builds hosted on GitHub Pages CDN with one-click copyable script tags and ES Module imports.
-7. **[Interactive v7 Showcase](https://keshavsoft.github.io/dom-primitive-bindings/samples/v7/)** ([local](./samples/v7/index.html))  
-   Live in-browser demonstrations: Card Grid delegation, Table with live search filtering, and Form controls.
-
----
-
-## 🎯 The Philosophy: The Wiring Layer
-
-A common mistake in UI architecture is conflating **event wiring** with **DOM manipulation** or **data extraction**:
-
-- **`dom-primitive-bindings` (This Repository):**  
-  Pure **Wiring Layer**. Attaches one container listener per event type, matches bubbling targets via `closest(selector)`, and delivers `{ event, targetElement }`. It does **not** manipulate DOM elements and does **not** extract schemas.
-- **`dom-primitive-engine` (Sibling Repository):**  
-  Pure **Extraction Layer**. Receives the matched target element and executes declarative instruction pipelines (e.g. `closest("tr")`, `querySelectorAll("td")`) to produce clean JSON.
-
-```text
-[ User Action in Browser ]
-            │
-            ▼
-┌───────────────────────────────┐
-│    dom-primitive-bindings     │ ◄── Wiring Layer: Catches bubbling event & matches target
-│  (guards → prepare → dispatch)│
-└──────────────┬────────────────┘
-               │ delivers { event, targetElement }
-               ▼
-┌───────────────────────────────┐
-│     Consumer / App Logic      │ ◄── Extraction (dom-primitive-engine) or Action Handler
-└───────────────────────────────┘
-```
-
----
-
-## ⚡ Quick Start & Distribution
-
-### 1. Direct Script Tag (Zero Install via GitHub Pages CDN)
-
-```html
-<script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/v7/min.js"></script>
-```
-
-Or always use the latest build:
-
-```html
-<script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/min.js"></script>
-```
-
-### 2. ES Module Import in JavaScript
-
-```javascript
-import { bindEvents } from "https://keshavsoft.github.io/dom-primitive-bindings/dist/v7/min.js";
-```
-
-### 3. NPM Package
+## 📦 NPM
 
 ```bash
 npm install dom-primitive-bindings
 ```
 
+🔗 **[npmjs.com/package/dom-primitive-bindings](https://www.npmjs.com/package/dom-primitive-bindings)**
+
 ---
 
-## 📦 The 3-File Standard Usage Example (v7)
+## 📖 Documentation
 
-### 1. Declare `bindings.json` (The Blueprint)
+The full story — why this exists, how it works, and every architectural decision — lives in the [`docs/`](./docs/) folder:
+
+| Chapter | File | What you'll learn |
+| :--- | :--- | :--- |
+| Why | [docs/why/index.html](./docs/why/index.html) | The memory-leak and index-fragility traps of per-element listeners |
+| How | [docs/how/index.html](./docs/how/index.html) | The delegation epiphany: one container, one listener, event bubbling |
+| Declarative | [docs/declarative/index.html](./docs/declarative/index.html) | Why JSON instructions make wiring human-readable and self-documenting |
+| Architecture | [docs/architecture.md](./docs/architecture.md) | The 4-stage internal pipeline: guards → prepare → listeners → dispatch |
+| Binding Spec | [docs/binding-spec.md](./docs/binding-spec.md) | Complete binding object schema reference |
+
+Also explore the [`docs/stories/`](./docs/stories/) folder for the full chapter-by-chapter evolution narrative.
+
+---
+
+## 🎯 What This Package Does (and What It Doesn't)
+
+**`dom-primitive-bindings` is the Wiring Layer.**
+
+It answers one question: *"Which action handler should run when this event fires?"*
+
+It does **not**:
+- Manipulate the DOM
+- Extract data from DOM elements
+- Know which specific button inside a row was clicked
+
+Those responsibilities belong to its siblings:
+
+```text
+[ User Action ]
+      │
+      ▼
+┌─────────────────────────────────────┐
+│       dom-primitive-bindings        │  ← YOU ARE HERE
+│  • Attaches 1 listener per event    │  Wiring Layer
+│  • Matches bubbling target          │
+│  • Calls named action handler       │
+└──────────────┬──────────────────────┘
+               │  raw event →
+               ▼
+┌─────────────────────────────────────┐
+│      dom-primitive-controller       │  Identification Layer
+│  Finds the .ks-control that fired   │  npm: dom-primitive-controller
+└──────────────┬──────────────────────┘
+               │  matched element →
+               ▼
+┌─────────────────────────────────────┐
+│        dom-primitive-engine         │  Extraction Layer
+│  Runs instructions → returns JSON   │  npm: dom-primitive-engine
+└─────────────────────────────────────┘
+```
+
+---
+
+## ⚡ Quick Start — The 3-File Standard
+
+Every usage of `dom-primitive-bindings` follows the same three-file pattern:
+
+### 1. `bindings.json` — the Blueprint
+
+Declare which event types exist and which handler they call. Nothing else.
 
 ```json
 [
-  {
-    "event": "click",
-    "selector": "#rakaBtn",
-    "action": "loadRaka"
-  },
-  {
-    "event": "click",
-    "selector": "#buildBtn",
-    "action": "buildOutput"
-  }
+  { "event": "click",   "action": "handleClick"   },
+  { "event": "input",   "action": "handleInput"   },
+  { "event": "keydown", "action": "handleKeydown" }
 ]
 ```
 
-### 2. Declare `actions.js` (The Behaviors)
+### 2. `actions.js` — the Behaviour
+
+Export a plain object whose keys match the action names in `bindings.json`.
 
 ```javascript
 export const actions = {
-  loadRaka: (event, matchElement) => {
-    console.log("Loading Raka columns into editor...");
-  },
-  buildOutput: (event, matchElement) => {
-    console.log("Transforming and rendering output...");
-  }
+  handleClick:   (event) => { /* ... */ },
+  handleInput:   (event) => { /* ... */ },
+  handleKeydown: (event) => { /* ... */ }
 };
 
 export default actions;
 ```
 
-### 3. Delegate with `index.js` (The Orchestrator)
+### 3. `index.js` — the Wiring
+
+One import, one call.
 
 ```javascript
 import bindings from "./bindings.json" with { type: "json" };
-import actions from "./actions.js";
+import actions  from "./actions.js";
 import { bindEvents } from "dom-primitive-bindings";
 
-// Single container listener intercepts bubbling events and dispatches to actions
-bindEvents("app-container", bindings, actions);
+bindEvents("table-container", bindings, actions);
+// ↑ Now all three event types are delegated. Forever. No re-wiring on re-render.
 ```
 
 ---
 
-## 🏗️ Staged Pipeline Architecture
+## 🏗️ Internal Architecture
 
-The engine enforces a decoupled pipeline where every directory contains an `index.js` public gateway:
+`bindEvents` runs four sequential, single-responsibility stages:
 
-```text
-src/v7/
-├── guards/               # Validates container, bindings array, and actions object
-├── prepare/              # Groups bindings by event type into Map & wires action mappings
-├── listeners/            # Attaches single container listener per event type
-├── dispatch/             # Handles event bubbling, target matching (closest) & execution
-├── register/             # Exposes module onto globalThis.ks.domPrimitiveBindings
-└── index.js              # Orchestrator
+```
+bindEvents(containerId, bindings, actions)
+         │
+         ├── guards/     Validates: container element exists, bindings is Array,
+         │               actions is Object. Throws early with clear message if not.
+         │
+         ├── prepare/    Groups bindings by event type into a Map<string, binding[]>.
+         │               Links each action key to its handler function.
+         │
+         ├── listeners/  Attaches exactly ONE addEventListener per unique event type
+         │               to the container element.
+         │
+         └── dispatch/   On each event: calls closest(selector) to match the target,
+                         then invokes actions[name](event, matchedElement).
+```
+
+Each stage lives in its own folder with an `index.js` public gateway — no stage imports across its sibling boundaries.
+
+---
+
+## 🌐 Browser CDN (Zero Install)
+
+```html
+<!-- Latest -->
+<script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/min.js"></script>
+
+<!-- Pinned v7 -->
+<script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/v7/min.js"></script>
+```
+
+```javascript
+// ES Module import
+import { bindEvents } from "https://keshavsoft.github.io/dom-primitive-bindings/dist/v7/min.js";
 ```
 
 ---
 
-## 🧪 Testing & Build
+## 🔗 Related Packages
 
-```bash
-# Run unit tests
-npm test
-
-# Build production bundle using build-cli
-npx @keshavsoft/build-cli build
-```
-
----
-
-## 🔗 Useful Links
-
-- **Live Documentation**: [https://keshavsoft.github.io/dom-primitive-bindings/](https://keshavsoft.github.io/dom-primitive-bindings/)
-- **Copyable Script Links**: [https://keshavsoft.github.io/dom-primitive-bindings/usage/](https://keshavsoft.github.io/dom-primitive-bindings/usage/)
-- **NPM Package**: [https://www.npmjs.com/package/dom-primitive-bindings](https://www.npmjs.com/package/dom-primitive-bindings)
+| Package | Role | NPM |
+| :--- | :--- | :--- |
+| **dom-primitive-bindings** ← *this* | Wiring Layer | [npmjs.com/package/dom-primitive-bindings](https://www.npmjs.com/package/dom-primitive-bindings) |
+| dom-primitive-controller | Identification Layer | [npmjs.com/package/dom-primitive-controller](https://www.npmjs.com/package/dom-primitive-controller) |
+| dom-primitive-engine | Extraction Layer | [npmjs.com/package/dom-primitive-engine](https://www.npmjs.com/package/dom-primitive-engine) |
 
 ---
 
